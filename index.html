@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>پرداخت و ثبت خروج خودرو | سامانه مدیریت پارکینگ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap">
+<style>
+  :root{
+    --brand:#137d70; --brand-hover:#0e6659; --brand-soft:#e6f3f0; --brand-line:#b5ddd5;
+    --navy:#153a44; --navy-2:#0f2a33;
+    --bg:#f4f6f5; --surface:#ffffff; --surface-2:#f8faf9;
+    --line:#e1e7e6; --line-soft:#edf1f0;
+    --ink:#16292e; --ink-2:#4a5f65; --ink-3:#73858a;
+    --ok:#1d7a4f; --ok-soft:#e7f4ed; --ok-line:#bfe0cd;
+    --info:#2c5f9e; --info-soft:#e9f0f9;
+    --warn:#8a5a12; --warn-soft:#fbf1de;
+    --err:#b13c3c; --err-soft:#fbecec; --err-line:#efc6c6;
+    --muted-soft:#eceff0;
+    --focus:#5cb9a8;
+    --shadow:0 1px 2px rgba(16,40,46,.04),0 6px 20px rgba(16,40,46,.05);
+    --r-lg:16px; --r-md:12px;
+    --font:Vazirmatn,Tahoma,"Segoe UI",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button:disabled,input:disabled,select:disabled{cursor:not-allowed}
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  h1,h2{font-weight:800}
+  h1{margin:0;font-size:22px;line-height:1.6}
+  h2{margin:0}
+
+  /* ---------- layout ---------- */
+  .app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;max-width:1680px;margin:0 auto}
+  .sidebar{background:var(--navy-2);color:#d4e2e3;padding:26px 16px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px;border-bottom:1px solid #26434b;margin-bottom:14px}
+  .logo{width:40px;height:40px;flex:none;border-radius:12px;background:#eef7f4;color:#17675f;display:grid;place-items:center;font:800 22px/1 Arial,sans-serif}
+  .brand-title{color:#fff;font-weight:700;font-size:14px;line-height:1.6}
+  .brand-sub{font-size:11px;color:#8fa9ae}
+  .nav-kicker{font-size:11px;color:#7f9ba1;padding:0 12px;margin:0 0 6px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:13px;color:#8fa6ab}
+  .nav-item svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .nav-item.is-active{background:#21424a;color:#fff;font-weight:700}
+  .nav-item.is-disabled{opacity:.5;cursor:not-allowed}
+  .operator{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:#173640;border:1px solid #28464e}
+  .avatar{width:34px;height:34px;flex:none;border-radius:50%;background:#426872;color:#fff;display:grid;place-items:center;font-weight:700}
+  .operator b{display:block;font-size:13px;color:#fff;line-height:1.5}
+  .operator span{font-size:11px;color:#a4bfc0}
+
+  .main{padding:32px clamp(18px,3vw,48px) 48px;min-width:0}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+  .crumbs{font-size:12px;color:var(--ink-3);margin-bottom:6px}
+  .crumbs b{color:var(--ink-2);font-weight:600}
+  .lede{margin:2px 0 0;font-size:13px;color:var(--ink-3)}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--ink-2);box-shadow:var(--shadow);white-space:nowrap}
+  .chip b{color:var(--ink);font-weight:800}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:20px;align-items:start}
+  .col-main{display:grid;gap:16px;min-width:0}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);min-width:0}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line-soft)}
+  .panel-title{display:flex;align-items:center;gap:10px}
+  .panel-title h2{font-size:15px;font-weight:700}
+  .step{width:28px;height:28px;flex:none;border-radius:9px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px;font-weight:700}
+  .panel-hint{font-size:12px;color:var(--ink-3)}
+  .panel-body{padding:20px 22px 22px}
+  .field-label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px}
+
+  /* ---------- controls ---------- */
+  .search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .text-input{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);font-size:15px;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
+  .text-input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  .text-input[dir="ltr"]{letter-spacing:.4px;text-align:left}
+  .text-input[aria-invalid="true"]{border-color:var(--err);background:var(--err-soft)}
+  select.text-input{appearance:auto;font-size:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:var(--r-md);border:1px solid transparent;font-size:14px;font-weight:700;transition:background .15s,border-color .15s,color .15s}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover:not(:disabled){background:var(--brand-hover)}
+  .btn-outline{background:var(--surface);border-color:var(--line);color:var(--ink-2)}
+  .btn-outline:hover:not(:disabled){background:var(--surface-2)}
+  .btn-ghost{background:transparent;color:var(--ink-3)}
+  .btn-ghost:hover:not(:disabled){background:var(--surface-2);color:var(--ink-2)}
+  .btn:disabled{background:var(--muted-soft);color:var(--ink-3);border-color:var(--line-soft)}
+  .btn.is-loading::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .btn-block{width:100%;min-height:50px}
+  .msg{min-height:22px;margin:10px 0 0;font-size:12px;color:var(--ink-3)}
+  .msg.is-error{color:var(--err);font-weight:600}
+
+  /* ---------- plate (always LTR) ---------- */
+  .plate{display:inline-flex;direction:ltr;unicode-bidi:isolate;align-items:stretch;border:1.5px solid #2a4f78;border-radius:8px;overflow:hidden;background:#fff;color:#1f3d5c;font-weight:800;font-size:17px;line-height:1;white-space:nowrap}
+  .plate-no{padding:9px 14px;letter-spacing:.4px;display:inline-flex;gap:.35em;direction:ltr}
+  .plate-no span,.pl span{unicode-bidi:isolate}
+  .pl{display:inline-flex;gap:.35em;direction:ltr;unicode-bidi:isolate}
+  .plate-ir{display:grid;place-items:center;padding:0 8px;background:#1f4f82;color:#fff;font-size:11px;font-weight:600}
+  .plate-sm{font-size:14px;border-radius:6px}
+  .plate-sm .plate-no{padding:5px 10px}
+
+  /* ---------- vehicle list ---------- */
+  .vlist{margin-top:14px;display:grid;gap:8px}
+  .v-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);text-align:start;transition:border-color .15s,background .15s}
+  .v-item:hover:not(:disabled){border-color:var(--brand-line);background:var(--surface-2)}
+  .v-item.is-selected{border-color:var(--brand);background:var(--brand-soft)}
+  .v-item:disabled{opacity:.6}
+  .v-meta{min-width:0;font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .empty-small{padding:18px;text-align:center;font-size:13px;color:var(--ink-3);border:1px dashed var(--line);border-radius:var(--r-md)}
+
+  /* ---------- badges ---------- */
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--muted-soft);color:var(--ink-2)}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .badge.info{background:var(--info-soft);color:var(--info)}
+  .badge.ok{background:var(--ok-soft);color:var(--ok)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.muted{background:var(--muted-soft);color:var(--ink-3)}
+
+  /* ---------- vehicle details ---------- */
+  .vehicle-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line-soft)}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px;margin:16px 0 0}
+  .facts dt{font-size:12px;color:var(--ink-3)}
+  .facts dd{margin:2px 0 0;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+  .empty-state{padding:34px 16px;text-align:center;font-size:13px;color:var(--ink-3);border:1px dashed var(--line);border-radius:var(--r-md)}
+
+  /* ---------- stay info ---------- */
+  .time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .dt-box{display:flex;align-items:center;width:100%;height:46px;margin:0;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);font-size:14px;font-weight:600;color:var(--ink);direction:rtl;text-align:start;white-space:nowrap;overflow:hidden;outline:none;transition:border-color .15s,background .15s,box-shadow .15s}
+  input.dt-box:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+  input.dt-box[aria-invalid="true"]{border-color:var(--err);background:var(--err-soft)}
+  input.dt-box:disabled{background:var(--muted-soft);color:var(--ink-3);border-color:var(--line-soft)}
+  div.dt-box{background:var(--muted-soft);border-color:var(--line-soft);color:var(--ink-2)}
+  .field-hint{min-height:18px;margin:6px 0 0;font-size:12px;color:var(--ink-3);direction:rtl;text-align:start}
+  .field-error{margin:6px 0 0;font-size:12px;font-weight:600;color:var(--err)}
+  .rule-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}
+  .rate{display:grid;gap:0;padding:0 2px;min-width:150px}
+  .rate span{font-size:12px;color:var(--ink-3);margin-bottom:6px}
+  .rate b{font-size:14px;font-weight:800;color:var(--ink);height:46px;display:flex;align-items:center}
+
+  /* ---------- payment methods ---------- */
+  .methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .method{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+  .method input{accent-color:var(--brand);width:18px;height:18px;margin:0;flex:none}
+  .method b{display:block;font-size:14px;line-height:1.6}
+  .method small{display:block;font-size:12px;color:var(--ink-3)}
+  .method.is-selected{border-color:var(--brand);background:var(--brand-soft)}
+  .method.is-disabled{cursor:not-allowed;opacity:.6}
+  .check{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--ink-2);cursor:pointer}
+  .check input{accent-color:var(--brand);width:18px;height:18px;margin-top:4px;flex:none}
+  .check.is-disabled{cursor:not-allowed;color:var(--ink-3)}
+  .sim-row{margin-top:16px;font-size:12px;color:var(--ink-3)}
+
+  /* ---------- receipt ---------- */
+  .receipt{position:sticky;top:24px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+  .receipt-head{background:var(--navy);color:#fff;padding:18px 22px}
+  .receipt-head h2{font-size:16px;font-weight:700}
+  .receipt-head p{margin:2px 0 0;font-size:12px;color:#b9cbcd}
+  .receipt-body{padding:20px 22px 4px}
+  .kicker{margin:0;font-size:12px;font-weight:600;color:var(--ink-3)}
+  .amount{margin:4px 0 0;font-size:34px;font-weight:800;line-height:1.3;letter-spacing:-.5px;color:var(--navy)}
+  .amount small{font-size:14px;font-weight:600;color:var(--ink-3);margin-inline-start:6px;letter-spacing:0}
+  .amount-note{margin:2px 0 16px;font-size:12px;color:var(--ink-3)}
+  .bill{margin:0}
+  .bill > div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .bill dt{flex:none;font-size:12px;color:var(--ink-3)}
+  .bill dd{margin:0;min-width:0;font-size:13px;font-weight:700;text-align:end;overflow-wrap:anywhere}
+  .bill .calc dd{font-size:12px;font-weight:600;color:var(--ink-2)}
+  .bill dd[dir="ltr"]{direction:ltr;unicode-bidi:isolate}
+  .outcome{margin:14px 0 6px;border-radius:var(--r-md);padding:12px 14px;border:1px solid}
+  .outcome b{display:block;font-size:13px;line-height:1.6}
+  .outcome p{margin:2px 0 0;font-size:12px}
+  .outcome.is-success{background:var(--ok-soft);border-color:var(--ok-line);color:#17603c}
+  .outcome.is-error{background:var(--err-soft);border-color:var(--err-line);color:#9a3434}
+  .outcome.is-info{background:var(--info-soft);border-color:#c9d9ee;color:#264f80}
+  .receipt-foot{display:grid;gap:12px;padding:18px 22px 22px;margin-top:14px;background:var(--surface-2);border-top:1px solid var(--line-soft)}
+  .btn-hint{margin:-2px 0 0;font-size:12px;color:var(--ink-3);text-align:center}
+  .foot-actions{display:flex;gap:8px}
+  .foot-actions .btn{flex:1;min-height:40px;font-size:13px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1180px){
+    .app{grid-template-columns:200px minmax(0,1fr)}
+    .layout{grid-template-columns:minmax(0,1fr) minmax(300px,340px)}
+    .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;flex-direction:row;align-items:center;padding:14px 20px}
+    .brand{border:0;margin:0;padding:0}
+    .brand-sub{display:none}
+    .nav,.operator{display:none}
+    .layout{grid-template-columns:1fr}
+    .receipt{position:static}
+    .main{padding:22px 20px 36px}
+  }
+  @media (max-width:560px){
+    .main{padding:16px 14px 28px}
+    h1{font-size:20px}
+    .topbar{gap:10px}
+    .panel-head{padding:14px 16px}
+    .panel-body{padding:16px}
+    .receipt-head,.receipt-body,.receipt-foot{padding-inline:16px}
+    .search-row{grid-template-columns:1fr}
+    .search-row .btn{width:100%}
+    .time-grid,.methods,.rule-row{grid-template-columns:1fr}
+    .rate{min-width:0}
+    .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .v-item{grid-template-columns:minmax(0,1fr) auto}
+    .v-item .badge{order:2}
+    .v-meta{grid-column:1 / -1;order:3}
+    .amount{font-size:30px}
+  }
+
+
+  /* ============ visual theme ============ */
+  :root{
+    --brand:#0f766e; --brand-hover:#0b5f58; --brand-soft:#e3f2ef; --brand-line:#a9d8cf;
+    --navy:#14323b; --navy-2:#0d2129;
+    --accent:#c27c1f; --accent-soft:#fbf0dc;
+    --bg:#f1f3ef; --paper:#fdfcf8;
+    --warn:#8e5a10; --warn-soft:#fbefd9;
+    --shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 28px -18px rgba(14,40,46,.28);
+  }
+  body{background:var(--bg)}
+  .main{background-image:repeating-linear-gradient(90deg,transparent 0 159px,rgba(20,50,59,.028) 159px 160px)}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,118,110,.45)}70%{box-shadow:0 0 0 7px rgba(15,118,110,0)}100%{box-shadow:0 0 0 0 rgba(15,118,110,0)}}
+
+  /* sidebar: faint stall lines + clear active state */
+  .sidebar{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);position:sticky}
+  .sidebar::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.035) 47px 48px);opacity:.9}
+  .sidebar > *{position:relative}
+  .brand{border-bottom-color:#264b55}
+  .logo{background:linear-gradient(160deg,#f4fbf8,#d6efe7);color:var(--brand);box-shadow:0 4px 12px -6px rgba(0,0,0,.5)}
+  .nav-item{transition:background .2s,color .2s}
+  .nav-item:not(.is-disabled):hover{background:#1a3a43;color:#fff}
+  .nav-item.is-active{background:linear-gradient(90deg,#1d4550,#214d58);box-shadow:inset 0 0 0 1px #2f5e69;color:#fff}
+  .nav-item.is-active svg{color:#7fd6c4}
+  .operator{background:rgba(255,255,255,.04);border-color:#27484f}
+  .avatar{background:linear-gradient(160deg,#4f7d86,#355d66)}
+
+  /* header */
+  h1{letter-spacing:-.3px;color:var(--navy)}
+  .chip{border-color:#dfe6e3;background:rgba(255,255,255,.85);backdrop-filter:blur(4px)}
+  .chip .live{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:pulse 2.2s infinite}
+
+  /* panels */
+  .panel{border-color:#e1e8e5;border-radius:18px;box-shadow:var(--shadow);animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+  .col-main > .panel:nth-child(2){animation-delay:.05s}
+  .col-main > .panel:nth-child(3){animation-delay:.1s}
+  .col-main > .panel:nth-child(4){animation-delay:.15s}
+  .panel-head{background:linear-gradient(180deg,#fff,#fbfcfb);border-bottom-color:#eef2f0}
+  .step{width:30px;height:30px;border-radius:10px;background:linear-gradient(160deg,#dff1ec,#c9e8e0);color:var(--brand);box-shadow:inset 0 0 0 1px #bfe2d9}
+  .field-label{color:#3e5459}
+  .text-input:focus{box-shadow:0 0 0 4px var(--brand-soft)}
+  .dt-box{border-radius:12px;font-variant-numeric:tabular-nums}
+  div.dt-box{background:#f5f7f6;border-color:#e4eae8}
+  input.dt-box:focus{box-shadow:0 0 0 4px var(--brand-soft)}
+
+  /* buttons */
+  .btn{letter-spacing:.1px}
+  .btn-primary{background:linear-gradient(180deg,#14877a,var(--brand));box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 18px -10px rgba(15,118,110,.7)}
+  .btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#0f7a6f,var(--brand-hover));transform:translateY(-1px)}
+  .btn-primary:active:not(:disabled){transform:translateY(0)}
+  .btn:disabled{box-shadow:none}
+  .btn-outline{border-color:#d7e1de}
+
+  /* vehicle list */
+  .v-item{transition:border-color .2s,background .2s,box-shadow .2s,transform .15s}
+  .v-item:hover:not(:disabled){transform:translateX(-2px)}
+  .v-item.is-selected{box-shadow:inset -4px 0 0 var(--brand);border-color:#9fd3c8}
+  .plate{box-shadow:0 1px 0 rgba(0,0,0,.04),0 2px 6px -3px rgba(31,61,92,.35)}
+  .plate-sm{box-shadow:none}
+
+  /* badges */
+  .badge.info{background:#e6eef9;color:#2a5a99}
+  .badge.ok{background:#e3f3ea;color:#18703f}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.warn::before{background:var(--accent)}
+  .badge.muted{background:#eaeeed}
+
+  /* stall diagram */
+  .vehicle-body{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:center;margin-top:16px}
+  .vehicle-body .facts{margin:0}
+  .stall{width:100%;max-width:220px;height:auto;direction:ltr;display:block;overflow:visible}
+  .stall-bay{fill:#f4f7f6;stroke:#9fb3b0;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .stall-label{font:800 13px var(--font);fill:var(--ink);direction:ltr}
+  .stall .car{transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .5s}
+  .stall .car-body{fill:var(--brand);transition:fill .4s}
+  .stall .car-glass{fill:rgba(255,255,255,.72)}
+  .stall.is-out .car{opacity:.55}
+  .stall.is-out .stall-bay{stroke-dasharray:7 7;stroke:#c3d0ce}
+  .stall.is-out .car-body{fill:#8fa0a4}
+  .stall.is-in .car{opacity:1}
+
+  /* payment methods */
+  .method{border-radius:14px;transition:border-color .2s,background .2s,box-shadow .2s}
+  .method:not(.is-disabled):hover{border-color:var(--brand-line)}
+  .method.is-selected{box-shadow:0 0 0 1px var(--brand) inset}
+  .m-ico{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:#f1f5f4;color:#4f6a6f}
+  .m-ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .method.is-selected .m-ico{background:#fff;color:var(--brand)}
+  .method > span:last-child{min-width:0}
+
+  /* receipt as a ticket */
+  .receipt{background:var(--paper);border:1px solid #e6e1d4;border-radius:8px 8px 18px 18px;box-shadow:0 24px 44px -28px rgba(14,40,46,.4)}
+  .receipt-head{background:linear-gradient(135deg,var(--navy),#1d4550);padding:20px 22px}
+  .receipt-head h2{letter-spacing:-.2px}
+  .receipt-body{background:transparent}
+  .amount{font-variant-numeric:tabular-nums;color:var(--navy)}
+  .amount small{color:var(--accent)}
+  .bill > div{border-bottom-color:#e7e2d6}
+  .bill .calc{background:#f6f3ea;border-radius:10px;padding:9px 10px;border-bottom:0;margin:4px 0}
+  .bill .calc dd{font-variant-numeric:tabular-nums}
+  .receipt-foot{position:relative;background:transparent;border-top:0;padding-top:22px}
+  .receipt-foot::before{content:"";position:absolute;top:-8px;inset-inline:-1px;height:16px;background:radial-gradient(circle at 8px 8px,var(--bg) 7px,transparent 7.5px) 0 0/16px 16px repeat-x}
+  .receipt-foot .btn-block{box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 10px 22px -12px rgba(15,118,110,.8)}
+  .receipt-foot .btn-block:disabled{box-shadow:none}
+
+  /* outcome messages */
+  .outcome{padding-inline-start:40px;position:relative;border-radius:12px}
+  .outcome::before{content:"";position:absolute;inset-inline-start:13px;top:15px;width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.9}
+  .outcome.is-success::before{background:#1f8a57;box-shadow:0 0 0 4px #d6efe1}
+  .outcome.is-error::before{background:#c24646;box-shadow:0 0 0 4px #f8dede}
+  .outcome.is-info::before{background:#3a6fb0;box-shadow:0 0 0 4px #dde9f7}
+  .outcome.is-success{background:#eef8f2}
+  .outcome.is-error{background:#fcf0ef}
+  .outcome.is-info{background:#eff4fb}
+
+  /* data import / export */
+  .data-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-3)}
+  .data-bar > span{margin-inline-end:auto}
+  .btn-sm{min-height:36px;padding:0 12px;font-size:12px}
+  .file-btn{cursor:pointer}
+
+  /* motion preference */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+
+  /* ---------- print ---------- */
+  #printSlip{display:none}
+  @media print{
+    body{background:#fff}
+    .app{display:none!important}
+    #printSlip{display:block!important;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#000;max-width:420px;margin:40px auto;padding:24px 28px;border:1px dashed #777}
+    #printSlip h2{text-align:center;font-size:18px;margin:0 0 16px}
+    #printSlip .print-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #ccc;font-size:13px}
+    #printSlip .print-total{text-align:center;font-size:22px;font-weight:700;margin-top:18px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">P</div>
+      <div>
+        <div class="brand-title">سامانه مدیریت پارکینگ</div>
+        <div class="brand-sub">پارکینگ عمومی ساختمان</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="بخش‌های سامانه">
+      <p class="nav-kicker">بخش‌ها</p>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9h-6v-6H9v6H3z"/></svg>داشبورد</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="10" rx="2"/><path d="m6 9 2-4h8l2 4M7 15h2m6 0h2"/></svg>ثبت ورود خودرو</span>
+      <span class="nav-item is-active" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h5"/></svg>پرداخت و ثبت خروج</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M4 19V5m5 14v-9m5 9V8m5 11V3"/></svg>گزارش ترددها</span>
+      <span class="nav-item is-disabled" aria-disabled="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>تعرفه‌ها و تنظیمات</span>
+    </nav>
+    <div class="operator">
+      <div class="avatar" aria-hidden="true">ا</div>
+      <div><b>اپراتور پارکینگ</b><span>مسئول ثبت پرداخت</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="crumbs">سامانه مدیریت پارکینگ / عملیات مالی / <b>ثبت پرداخت</b></div>
+        <h1>پرداخت هزینه و ثبت خروج</h1>
+        <p class="lede">بررسی تردد، محاسبه هزینه توقف و ثبت خروج خودرو</p>
+      </div>
+      <div class="chip"><span class="live" aria-hidden="true"></span>خودروهای داخل پارکینگ: <b id="insideCount">۰</b></div>
+    </header>
+
+    <div class="layout">
+      <div class="col-main">
+
+        <section class="panel" aria-labelledby="h-search">
+          <div class="panel-head">
+            <div class="panel-title"><span class="step">۱</span><h2 id="h-search">جست‌وجو و انتخاب خودرو</h2></div>
+            <span class="panel-hint" id="vehicleCount"></span>
+          </div>
+          <div class="panel-body">
+            <label class="field-label" for="plateInput">شماره پلاک</label>
+            <div class="search-row">
+              <input class="text-input" id="plateInput" type="text" dir="ltr" autocomplete="off" placeholder="مثلاً ۱۲ الف ۳۴۵ ۶۷" aria-describedby="lookupMessage">
+              <button class="btn btn-primary" id="findBtn" type="button">جست‌وجو</button>
+            </div>
+            <p class="msg" id="lookupMessage" role="status" aria-live="polite"></p>
+            <div class="vlist" id="vehicleList" aria-label="فهرست خودروها"></div>
+            <div class="data-bar">
+              <span>داده‌های این صفحه</span>
+              <button class="btn btn-outline btn-sm" id="exportBtn" type="button">ذخیره فایل داده</button>
+              <label class="btn btn-outline btn-sm file-btn">بارگذاری فایل داده
+                <input type="file" id="importInput" accept=".json,application/json" hidden>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-vehicle">
+          <div class="panel-head">
+            <div class="panel-title"><span class="step">۲</span><h2 id="h-vehicle">مشخصات خودرو</h2></div>
+          </div>
+          <div class="panel-body">
+            <div id="vehicleEmpty" class="empty-state">خودرویی انتخاب نشده است.</div>
+            <div id="vehicleDetails" hidden>
+              <div class="vehicle-top">
+                <span class="plate" dir="ltr"><span class="plate-ir">IR</span><span class="plate-no" id="plateText">—</span></span>
+                <div class="badges">
+                  <span class="badge" id="trafficBadge">—</span>
+                  <span class="badge" id="payBadge">—</span>
+                </div>
+              </div>
+              <div class="vehicle-body">
+              <svg class="stall is-in" id="stall" viewBox="0 0 220 150" role="img" aria-label="نمای جای پارک">
+                <path class="stall-bay" d="M34 138 L34 34 L186 34 L186 138"/>
+                <text class="stall-label" x="110" y="22" text-anchor="middle" id="stallLabel">—</text>
+                <g class="car">
+                  <rect class="car-body" x="62" y="50" width="96" height="70" rx="18"/>
+                  <rect class="car-glass" x="76" y="60" width="68" height="22" rx="7"/>
+                  <rect class="car-glass" x="76" y="98" width="68" height="14" rx="6"/>
+                </g>
+              </svg>
+              <dl class="facts">
+                <div><dt>نوع خودرو</dt><dd id="fType">—</dd></div>
+                <div><dt>مدل خودرو</dt><dd id="fModel">—</dd></div>
+                <div><dt>رنگ خودرو</dt><dd id="fColor">—</dd></div>
+                <div><dt>شماره جای پارک</dt><dd id="fSpace">—</dd></div>
+                <div><dt>طبقه</dt><dd id="fFloor">—</dd></div>
+                <div><dt>شناسه تردد</dt><dd id="fId">—</dd></div>
+              </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-time">
+          <div class="panel-head">
+            <div class="panel-title"><span class="step">۳</span><h2 id="h-time">اطلاعات توقف</h2></div>
+          </div>
+          <div class="panel-body">
+            <div class="time-grid">
+              <div>
+                <span class="field-label">تاریخ و ساعت ورود</span>
+                <div class="dt-box" id="entryText">—</div>
+                <p class="field-hint">ثبت‌شده هنگام ورود</p>
+              </div>
+              <div>
+                <label class="field-label" for="exitTime">تاریخ و ساعت خروج</label>
+                <input class="dt-box" type="text" id="exitTime" inputmode="numeric" dir="rtl" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۳ ۱۲:۳۰" aria-describedby="exitHint exitError">
+                <p class="field-hint" id="exitHint">قالب: ۱۴۰۵/۰۹/۲۳ ۱۲:۳۰</p>
+                <p class="field-error" id="exitError" role="alert" hidden></p>
+              </div>
+            </div>
+            <div class="rule-row">
+              <div>
+                <label class="field-label" for="billingRule">قانون محاسبه ساعت ناقص</label>
+                <select class="text-input" id="billingRule">
+                  <option value="hour">هر ساعت شروع‌شده، یک ساعت کامل</option>
+                  <option value="minute">محاسبه تناسبی بر اساس دقیقه</option>
+                </select>
+              </div>
+              <div class="rate">
+                <span>تعرفه هر ساعت</span>
+                <b id="rateText">—</b>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="h-pay">
+          <div class="panel-head">
+            <div class="panel-title"><span class="step">۴</span><h2 id="h-pay">روش پرداخت</h2></div>
+          </div>
+          <div class="panel-body">
+            <div class="methods" role="radiogroup" aria-label="روش پرداخت">
+              <label class="method is-selected">
+                <input type="radio" name="payMethod" value="card" checked>
+                <span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span><b>کارت‌خوان</b><small>ثبت پرداخت کارتی</small></span>
+              </label>
+              <label class="method">
+                <input type="radio" name="payMethod" value="cash">
+                <span class="m-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v4M18 10v4"/></svg></span><span><b>نقدی</b><small>دریافت وجه نقد از راننده</small></span>
+              </label>
+            </div>
+            <label class="check sim-row">
+              <input type="checkbox" id="simulateFail">
+              <span>شبیه‌سازی خطای پرداخت</span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <aside class="receipt" aria-labelledby="h-receipt">
+        <div class="receipt-head">
+          <h2 id="h-receipt">صورت‌حساب خروج</h2>
+          <p>مبلغ قابل دریافت از راننده</p>
+        </div>
+        <div class="receipt-body">
+          <div id="outcome" class="outcome" role="status" aria-live="polite" hidden>
+            <b id="outTitle"></b>
+            <p id="outText"></p>
+          </div>
+          <p class="kicker">مبلغ نهایی قابل پرداخت</p>
+          <p class="amount" id="amount">—</p>
+          <p class="amount-note" id="amountNote">یک خودرو را انتخاب کنید.</p>
+          <dl class="bill">
+            <div><dt>شماره پلاک</dt><dd id="bPlate" dir="ltr">—</dd></div>
+            <div><dt>جای پارک</dt><dd id="bSpace">—</dd></div>
+            <div><dt>زمان ورود</dt><dd id="bEntry">—</dd></div>
+            <div><dt>زمان خروج</dt><dd id="bExit">—</dd></div>
+            <div><dt>مدت توقف</dt><dd id="bDuration">—</dd></div>
+            <div><dt>ساعت محاسبه‌شده</dt><dd id="bBilled">—</dd></div>
+            <div><dt>تعرفه</dt><dd id="bRate">—</dd></div>
+            <div class="calc"><dt>جزئیات محاسبه</dt><dd id="bFormula">—</dd></div>
+            <div><dt>روش پرداخت</dt><dd id="bMethod">—</dd></div>
+            <div><dt>وضعیت پرداخت</dt><dd id="bPayStatus">—</dd></div>
+          </dl>
+        </div>
+        <div class="receipt-foot">
+          <label class="check" id="confirmLabel">
+            <input type="checkbox" id="confirmed" disabled>
+            <span id="confirmText">مبلغ دریافت شده و نتیجه پرداخت تأیید است.</span>
+          </label>
+          <button class="btn btn-primary btn-block" id="finishBtn" type="button" disabled>تأیید پرداخت و ثبت خروج</button>
+          <p class="btn-hint" id="finishHint"></p>
+          <div class="foot-actions">
+            <button class="btn btn-outline" id="printBtn" type="button" hidden>چاپ رسید</button>
+            <button class="btn btn-ghost" id="resetBtn" type="button">بازنشانی اطلاعات</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+<div id="printSlip"></div>
+
+<script>
+(function(){
+'use strict';
+
+const KEY='parking-payment-ui-v3';
+const DEFAULT_EXIT='2026-12-14T12:30';
+const ORIGINAL=[
+  {id:101,plate:'۱۲ الف ۳۴۵ ۶۷',type:'سواری',model:'پژو ۲۰۶',color:'سفید',space:'A-01',floor:'همکف',entry:'2026-12-14T10:00',rate:20000,status:'inside',exit:null,payment:null},
+  {id:102,plate:'۴۵ ب ۶۷۸ ۹۰',type:'سواری',model:'دنا پلاس',color:'نقره‌ای',space:'B-09',floor:'طبقه ۲',entry:'2026-12-14T08:10',rate:20000,status:'inside',exit:null,payment:null},
+  {id:103,plate:'۷۸ ج ۱۲۳ ۴۵',type:'سواری',model:'پراید',color:'مشکی',space:'C-03',floor:'طبقه ۱',entry:'2026-12-13T10:00',rate:20000,status:'exited',exit:'2026-12-13T11:30',payment:{id:'PAY-103',amount:40000,method:'card',billed:'۲ ساعت',formula:'۲ ساعت × ۲۰٬۰۰۰ تومان'}}
+];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const set=(id,text)=>{$(id).textContent=text};
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+const money=n=>fa(n)+' تومان';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const norm=s=>String(s)
+  .replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c))
+  .replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))
+  .replace(/[\s\-‌_]/g,'')
+  .replace(/ي/g,'ی').replace(/ك/g,'ک')
+  .toLowerCase();
+const dtf=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const fmtDate=v=>{const d=v?new Date(v):null;return d&&!isNaN(d)?dtf.format(d).replace(/[،,]\s*/,' '):'—'};
+const toMs=v=>new Date(v).getTime();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const durationText=m=>{const h=Math.floor(m/60),r=m%60,p=[];if(h)p.push(fa(h)+' ساعت');if(r||!h)p.push(fa(r)+' دقیقه');return p.join(' و ')};
+const stayMinutes=(entry,exitMs)=>Math.max(1,Math.ceil((exitMs-toMs(entry))/60000));
+const toAscii=s=>String(s).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+const persianParts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'});
+function jalaliToGregorian(jy,jm,jd){
+  const jy2=jy-979,jm2=jm-1,jd2=jd-1;
+  let j=365*jy2+Math.floor(jy2/33)*8+Math.floor(((jy2%33)+3)/4);
+  for(let i=0;i<jm2;i++)j+=i<6?31:30;
+  j+=jd2;
+  let g=j+79;
+  let gy=1600+400*Math.floor(g/146097); g%=146097;
+  let leap=true;
+  if(g>=36525){g--;gy+=100*Math.floor(g/36524);g%=36524;if(g>=365)g++;else leap=false}
+  gy+=4*Math.floor(g/1461); g%=1461;
+  if(g>=366){leap=false;g--;gy+=Math.floor(g/365);g%=365}
+  const md=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  let gm=0;
+  while(gm<12&&g>=md[gm]){g-=md[gm];gm++}
+  return [gy,gm+1,g+1];
+}
+/* "۱۴۰۵/۰۹/۲۳ ۱۲:۳۰" → "2026-12-14T12:30" (local), or null when the text is not a real Jalali date-time */
+function parseJalaliDateTime(text){
+  const m=toAscii(text).trim().match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})[\s،,]+(\d{1,2}):(\d{2})$/);
+  if(!m)return null;
+  const [jy,jm,jd,hh,mi]=m.slice(1).map(Number);
+  if(jm<1||jm>12||jd<1||jd>31||hh>23||mi>59)return null;
+  const [gy,gm,gd]=jalaliToGregorian(jy,jm,jd);
+  const parts=persianParts.formatToParts(new Date(Date.UTC(gy,gm-1,gd,12)));
+  const got=t=>Number(parts.find(x=>x.type===t).value);
+  if(got('year')!==jy||got('month')!==jm||got('day')!==jd)return null;
+  const pad=n=>String(n).padStart(2,'0');
+  return `${gy}-${pad(gm)}-${pad(gd)}T${pad(hh)}:${pad(mi)}`;
+}
+const plateHTML=p=>String(p).split(/\s+/).filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join(' ');
+const selectedMethod=()=>document.querySelector('input[name="payMethod"]:checked').value;
+const methodLabel=m=>m==='card'?'کارت‌خوان':'نقدی';
+
+const isValid=r=>!!r&&typeof r.id==='number'&&typeof r.plate==='string'&&typeof r.entry==='string'&&typeof r.rate==='number'&&(r.status==='inside'||(r.status==='exited'&&typeof r.exit==='string'&&!!r.payment));
+function load(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(KEY));
+    if(Array.isArray(parsed)&&parsed.length===ORIGINAL.length&&parsed.every(isValid))return parsed;
+  }catch(e){}
+  return clone(ORIGINAL);
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state.records))}catch(e){}
+}
+
+/* ---------- state ---------- */
+const state={records:load(),activeId:null,query:'',busy:false,confirmed:false,outcome:null};
+
+function current(){return state.records.find(r=>r.id===state.activeId)||null}
+
+/* Billing: the active rule comes from the select; a paid record keeps its stored amount. */
+function evaluate(rec){
+  if(!rec)return null;
+  if(rec.status==='exited'){
+    const p=rec.payment;
+    return {ok:true,done:true,exitValue:rec.exit,duration:durationText(stayMinutes(rec.entry,toMs(rec.exit))),
+            billed:p.billed,formula:p.formula,total:p.amount,method:p.method};
+  }
+  const raw=$('exitTime').value.trim();
+  if(!raw)return {ok:false,error:'زمان خروج را وارد کنید.'};
+  const exitValue=parseJalaliDateTime(raw);
+  if(!exitValue)return {ok:false,error:'قالب زمان خروج معتبر نیست. مثال: ۱۴۰۵/۰۹/۲۳ ۱۲:۳۰'};
+  const exitMs=toMs(exitValue);
+  if(Number.isNaN(exitMs))return {ok:false,error:'زمان خروج معتبر نیست.'};
+  if(exitMs<=toMs(rec.entry))return {ok:false,error:'زمان خروج باید بعد از زمان ورود باشد.'};
+
+  const mins=stayMinutes(rec.entry,exitMs);
+  let total,billed,formula;
+  if($('billingRule').value==='minute'){
+    total=Math.round(mins*rec.rate/60);
+    billed=fa(Number((mins/60).toFixed(2)))+' ساعت';
+    formula=`${fa(mins)} دقیقه × ${fa(rec.rate)} ÷ ۶۰`;
+  }else{
+    const hours=Math.ceil(mins/60);
+    total=hours*rec.rate;
+    billed=fa(hours)+' ساعت';
+    formula=`${fa(hours)} ساعت × ${money(rec.rate)}`;
+  }
+  return {ok:true,done:false,exitValue,duration:durationText(mins),billed,formula,total};
+}
+
+/* ---------- rendering ---------- */
+function setMsg(text,isError){
+  const m=$('lookupMessage');
+  m.textContent=text;
+  m.classList.toggle('is-error',!!isError);
+}
+
+function renderList(){
+  const q=norm(state.query);
+  const list=state.records.filter(r=>!q||norm(r.plate).includes(q));
+  set('vehicleCount',fa(list.length)+' خودرو');
+  $('vehicleList').innerHTML=list.length?list.map(r=>{
+    const done=r.status==='exited', sel=r.id===state.activeId;
+    return `<button type="button" class="v-item${sel?' is-selected':''}" data-id="${r.id}" aria-pressed="${sel}"${state.busy?' disabled':''}>
+      <span class="plate plate-sm" dir="ltr"><span class="plate-ir">IR</span><span class="plate-no">${plateHTML(r.plate)}</span></span>
+      <span class="v-meta">${esc(r.type)} · ${esc(r.model)} · ${esc(r.space)}</span>
+      <span class="badge ${done?'muted':'info'}">${done?'خارج‌شده':'داخل پارکینگ'}</span>
+    </button>`;
+  }).join(''):'<div class="empty-small">هیچ خودرویی با این شماره پلاک پیدا نشد.</div>';
+}
+
+function render(){
+  const rec=current(), ev=evaluate(rec), done=!!rec&&rec.status==='exited';
+  const editable=!!rec&&!done&&!state.busy, ok=!!ev&&ev.ok;
+  const exitEl=$('exitTime');
+
+  /* vehicle */
+  $('vehicleEmpty').hidden=!!rec;
+  $('vehicleDetails').hidden=!rec;
+  if(rec){
+    $('plateText').innerHTML=plateHTML(rec.plate);
+    set('fType',rec.type); set('fModel',rec.model); set('fColor',rec.color);
+    set('fSpace',rec.space); set('fFloor',rec.floor); set('fId','PR-'+rec.id);
+    set('stallLabel',rec.space);
+    $('stall').setAttribute('class','stall '+(done?'is-out':'is-in'));
+    $('trafficBadge').className='badge '+(done?'muted':'info');
+    set('trafficBadge',done?'خارج‌شده':'داخل پارکینگ');
+    $('payBadge').className='badge '+(done?'ok':'warn');
+    set('payBadge',done?'پرداخت‌شده':'در انتظار پرداخت');
+  }
+
+  /* stay */
+  set('entryText',rec?fmtDate(rec.entry):'—');
+  set('rateText',rec?money(rec.rate)+' در ساعت':'—');
+  if(done)exitEl.value=fmtDate(rec.exit);
+  exitEl.disabled=!editable;
+  const showErr=!!rec&&!done&&!!ev&&!ev.ok;
+  $('exitError').hidden=!showErr;
+  set('exitError',showErr?ev.error:'');
+  exitEl.setAttribute('aria-invalid',String(showErr));
+  $('billingRule').disabled=!editable;
+
+  /* receipt */
+  $('amount').innerHTML=ok?fa(ev.total)+' <small>تومان</small>':'—';
+  set('amountNote',!rec?'یک خودرو را انتخاب کنید.':done?'پرداخت این تردد ثبت شده است.':ok?'محاسبه بر اساس زمان ورود و خروج.':'زمان خروج را بررسی کنید.');
+  $('bPlate').innerHTML=rec?'<span class="pl">'+plateHTML(rec.plate)+'</span>':'—';
+  set('bSpace',rec?rec.space+' — '+rec.floor:'—');
+  set('bEntry',rec?fmtDate(rec.entry):'—');
+  set('bExit',(done||ok)?fmtDate(ev.exitValue):'—');
+  set('bDuration',ok?ev.duration:'—');
+  set('bBilled',ok?ev.billed:'—');
+  set('bRate',rec?money(rec.rate):'—');
+  set('bFormula',ok?ev.formula:'—');
+  set('bMethod',!rec?'—':methodLabel(done?ev.method:selectedMethod()));
+  set('bPayStatus',!rec?'—':done?'پرداخت‌شده':'در انتظار پرداخت');
+
+  /* payment controls */
+  const canConfirm=editable&&ok;
+  if(!canConfirm)state.confirmed=false;
+  set('confirmText',selectedMethod()==='card'
+    ?'مبلغ در دستگاه کارت‌خوان دریافت شده و نتیجه پرداخت تأیید است.'
+    :'مبلغ نقدی به‌طور کامل از راننده دریافت شده است.');
+  $('confirmed').disabled=!canConfirm;
+  $('confirmed').checked=state.confirmed;
+  $('confirmLabel').classList.toggle('is-disabled',!canConfirm);
+  document.querySelectorAll('input[name="payMethod"]').forEach(input=>{
+    const label=input.closest('.method');
+    input.disabled=!editable;
+    label.classList.toggle('is-selected',input.checked);
+    label.classList.toggle('is-disabled',!editable);
+  });
+  $('simulateFail').disabled=!editable;
+  $('findBtn').disabled=state.busy;
+  $('resetBtn').disabled=state.busy;
+
+  /* finish button: every blocking reason is stated next to it */
+  const btn=$('finishBtn');
+  let label='تأیید پرداخت و ثبت خروج', hint='', enabled=false;
+  if(!rec){hint='ابتدا یک خودرو را انتخاب کنید.'}
+  else if(done){label='این تردد تسویه شده است';hint='خروج این خودرو قبلاً ثبت شده و پرداخت مجدد ممکن نیست.'}
+  else if(!ok){hint='زمان خروج را اصلاح کنید تا مبلغ محاسبه شود.'}
+  else if(state.busy){label='در حال ثبت پرداخت…';hint='لطفاً تا پایان ثبت صبر کنید.'}
+  else if(!state.confirmed){hint='برای ثبت، دریافت وجه را تأیید کنید.'}
+  else {enabled=true;hint='با ثبت پرداخت، خروج خودرو نهایی می‌شود.'}
+  btn.disabled=!enabled;
+  btn.textContent=label;
+  btn.classList.toggle('is-loading',state.busy);
+  set('finishHint',hint);
+
+  /* outcome + receipt actions */
+  let out=state.outcome;
+  if(!out&&done)out={kind:'info',title:'پرداخت ثبت شده است',text:'خروج این خودرو نهایی شده و جای پارک '+rec.space+' آزاد است.'};
+  $('outcome').hidden=!out;
+  if(out){
+    $('outcome').className='outcome is-'+out.kind;
+    set('outTitle',out.title);
+    set('outText',out.text);
+  }
+  $('printBtn').hidden=!(done&&rec.payment);
+
+  set('insideCount',fa(state.records.filter(r=>r.status==='inside').length));
+  renderList();
+}
+
+/* ---------- actions ---------- */
+function selectVehicle(id,message){
+  const rec=state.records.find(r=>r.id===id);
+  if(!rec||state.busy)return;
+  state.activeId=id;
+  state.confirmed=false;
+  state.outcome=null;
+  state.query='';
+  $('plateInput').value=rec.plate;
+  $('exitTime').value=fmtDate(rec.status==='exited'?rec.exit:DEFAULT_EXIT);
+  $('simulateFail').checked=false;
+  setMsg(message||'');
+  render();
+}
+
+function findPlate(){
+  if(state.busy)return;
+  state.query=$('plateInput').value;
+  const q=norm(state.query);
+  if(!q){setMsg('لطفاً شماره پلاک را وارد کنید.',true);return}
+  const exact=state.records.find(r=>norm(r.plate)===q);
+  if(exact){selectVehicle(exact.id,'خودرو با این پلاک انتخاب شد.');return}
+  const partial=state.records.some(r=>norm(r.plate).includes(q));
+  if(partial){setMsg('پلاک کامل پیدا نشد. یکی از نتایج زیر را انتخاب کنید.',true);renderList();return}
+  state.activeId=null;
+  state.confirmed=false;
+  state.outcome=null;
+  $('exitTime').value='';
+  setMsg('هیچ خودرویی با این شماره پلاک پیدا نشد.',true);
+  render();
+}
+
+function submit(){
+  const rec=current(), ev=evaluate(rec);
+  if(state.busy||!rec||rec.status==='exited'||!ev||!ev.ok||!state.confirmed)return;
+  const snap={id:rec.id,exitValue:ev.exitValue,total:ev.total,billed:ev.billed,formula:ev.formula,
+              method:selectedMethod(),fail:$('simulateFail').checked};
+  state.busy=true;
+  state.outcome=null;
+  render();
+  setTimeout(()=>finish(snap),700);
+}
+
+function finish(s){
+  state.busy=false;
+  state.confirmed=false;
+  const rec=state.records.find(r=>r.id===s.id);
+  if(!rec){render();return}
+  if(s.fail){
+    state.outcome={kind:'error',title:'پرداخت ناموفق بود',text:'پرداخت تأیید نشد. وضعیت خودرو «داخل پارکینگ» باقی ماند و خروج ثبت نشد.'};
+    render();
+    return;
+  }
+  rec.exit=s.exitValue;
+  rec.status='exited';
+  rec.payment={id:'PAY-'+rec.id+'-'+(100+Math.floor(Math.random()*900)),amount:s.total,method:s.method,billed:s.billed,formula:s.formula};
+  save();
+  state.outcome={kind:'success',title:'پرداخت ثبت و خروج تأیید شد',text:'رسید آماده چاپ است. جای پارک '+rec.space+' آزاد شد.'};
+  render();
+}
+
+function printReceipt(){
+  const rec=current();
+  if(!rec||rec.status!=='exited'||!rec.payment)return;
+  const p=rec.payment;
+  const rows=[
+    ['شناسه پرداخت',esc(p.id)],
+    ['شماره پلاک','<span class="pl">'+plateHTML(rec.plate)+'</span>'],
+    ['جای پارک',esc(rec.space+' — '+rec.floor)],
+    ['زمان ورود',esc(fmtDate(rec.entry))],
+    ['زمان خروج',esc(fmtDate(rec.exit))],
+    ['مدت توقف',esc(durationText(stayMinutes(rec.entry,toMs(rec.exit))))],
+    ['محاسبه',esc(p.formula)],
+    ['روش پرداخت',esc(methodLabel(p.method))]
+  ];
+  $('printSlip').innerHTML='<h2>رسید پرداخت پارکینگ</h2>'
+    +rows.map(([k,v])=>`<div class="print-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join('')
+    +`<div class="print-total">${money(p.amount)}</div>`;
+  window.print();
+}
+
+function resetDemo(){
+  if(state.busy)return;
+  state.records=clone(ORIGINAL);
+  save();
+  selectVehicle(ORIGINAL[0].id,'اطلاعات اولیه بازیابی شد.');
+}
+
+/* ---------- events ---------- */
+$('findBtn').addEventListener('click',findPlate);
+$('plateInput').addEventListener('keydown',e=>{if(e.key==='Enter')findPlate()});
+$('plateInput').addEventListener('input',()=>{state.query=$('plateInput').value;setMsg('');renderList()});
+$('vehicleList').addEventListener('click',e=>{
+  const item=e.target.closest('.v-item');
+  if(item)selectVehicle(Number(item.dataset.id));
+});
+const onBillingInput=()=>{
+  state.confirmed=false;
+  const rec=current();
+  if(rec&&rec.status!=='exited')state.outcome=null;
+  render();
+};
+$('exitTime').addEventListener('input',onBillingInput);
+$('exitTime').addEventListener('blur',()=>{
+  const v=parseJalaliDateTime($('exitTime').value);
+  if(v&&!state.busy)$('exitTime').value=fmtDate(v);
+});
+$('billingRule').addEventListener('change',onBillingInput);
+document.querySelectorAll('input[name="payMethod"]').forEach(i=>i.addEventListener('change',onBillingInput));
+$('confirmed').addEventListener('change',()=>{state.confirmed=$('confirmed').checked;render()});
+$('finishBtn').addEventListener('click',submit);
+$('printBtn').addEventListener('click',printReceipt);
+$('resetBtn').addEventListener('click',resetDemo);
+$('exportBtn').addEventListener('click',exportData);
+$('importInput').addEventListener('change',e=>{importData(e.target.files[0]);e.target.value=''});
+
+/* data file: keeps vehicles and payments when the page is downloaded (storage is per browser/origin) */
+function exportData(){
+  const blob=new Blob([JSON.stringify({app:'parking-payment-ui',version:3,records:state.records},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='parking-data.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  setMsg('فایل داده ذخیره شد.');
+}
+function importData(file){
+  if(!file||state.busy)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result);
+      const list=Array.isArray(parsed)?parsed:(parsed&&parsed.records);
+      if(!Array.isArray(list)||!list.length||!list.every(isValid))throw new Error('invalid');
+      state.records=clone(list);
+      save();
+      state.query='';
+      const first=state.records.find(r=>r.status==='inside')||state.records[0];
+      selectVehicle(first.id,'داده‌ها بارگذاری شد.');
+    }catch(err){
+      setMsg('فایل داده معتبر نیست. فایل ذخیره‌شده از همین صفحه را انتخاب کنید.',true);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* first open: the first vehicle still inside */
+const first=state.records.find(r=>r.status==='inside')||state.records[0];
+selectVehicle(first.id);
+})();
+</script>
+</body>
+</html>
